@@ -59,9 +59,10 @@ Simply open any .sol file, and syntax highlighting will be applied automatically
 
 ### Formatting Code
 1. Open a Solidity file
-2. Press Ctrl+Shift+P (Command Palette)
-3. Type "Format Solidity Code"
-4. Press Enter
+2. Press Ctrl+Shift+P
+3. Type & Select "Command Pallete"
+4. Type "Format Solidity Code"
+5. Press Enter
 
 ### Supported Syntax
 
