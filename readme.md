@@ -1,5 +1,12 @@
 # MySolidity
 
+<img src="https://raw.githubusercontent.com/limalime/mysolidity/refs/heads/main/mysolidity.png" alt="MySolidity" widht="100" height="100" />
+
+![GitHub Repo stars](https://img.shields.io/github/stars/limalime/mysolidity?style=social)
+[![BuyMeACoffee](https://raw.githubusercontent.com/pachadotdev/buymeacoffee-badges/main/bmc-blue.svg)](https://www.buymeacoffee.com/limalime)
+![GitHub Release](https://img.shields.io/github/v/release/limalime/mysolidity?include_prereleases&display_name=release&style=social&logoColor=4A81BD&labelColor=4A81BD&color=4A81BD)
+
+
 A comprehensive Solidity development plugin for Acode editor with modern features and support for Foundry projects.
 
 ## Features
@@ -104,6 +111,5 @@ Future enhancements planned:
 
 See License [here](https://github.com/limalime/mysolidity/blob/main/LICENSE)
 
-## Credits
-
-Based on Ace Editor's syntax highlighting system and inspired by the original acode-solidity-highlighting plugin by [Zinda-Lukman](https://github.com/Zinda-Lukman/acode-solidity-highlighting.git).
+> [!NOTE]
+> This repository is based on Ace Editor's syntax highlighting system and inspired by the original acode-solidity-highlighting plugin by [Zinda-Lukman](https://github.com/Zinda-Lukman/acode-solidity-highlighting.git).
