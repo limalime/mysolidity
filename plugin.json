@@ -1,18 +1,22 @@
 {
-  "$schema": "https://acode.app/schema/plugin/v0.1.0.json",
-  "id": "acode.plugin",
-  "name": "Plugin",
-  "main": "main.js",
+  "id": "com.acode.mysolidity",
+  "name": "My Solidity",
   "version": "1.0.0",
-  "repository": "https://github.com/Acode-Foundation/acode-plugin.git",
+  "main": "main.js",
+  "readme": "readme.md",
   "icon": "icon.png",
-  "minVersionCode": 290,
-  "license": "MIT",
-  "keywords": [],
-  "price": 0,
+  "files": [
+    "mode-solidity.js",
+    "highlight_rules.js",
+    "formatter.js"
+  ],
   "author": {
-    "name": "",
-    "email": "",
-    "github": ""
-  }
+    "name": "lima",
+    "email": "limalime15@gmail.com",
+    "github": "limalime"
+  },
+  "description": "Comprehensive Solidity support for Acode with syntax highlighting, formatting, and support for Foundry projects.",
+  "price": 0,
+  "license": "MIT",
+  "minVersionCode": 292
 }

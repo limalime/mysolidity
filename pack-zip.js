@@ -7,47 +7,66 @@ const pluginJSON = path.join(__dirname, 'plugin.json');
 const distFolder = path.join(__dirname, 'dist');
 const json = JSON.parse(fs.readFileSync(pluginJSON, 'utf8'));
 let readmeDotMd;
-let changelogDotMd;
+let changelogDotMd; // Initialize as undefined
 
+// Check for README file
 if (!json.readme) {
   readmeDotMd = path.join(__dirname, 'readme.md');
   if (!fs.existsSync(readmeDotMd)) {
-    readmeDotMd = path.join(__dirname, 'README.md');
+    readmeDotMd = path.join(__dirname, './readme.md');
+    if (!fs.existsSync(readmeDotMd)) {
+      console.warn('No README.md or readme.md file found!');
+      readmeDotMd = null;
+    }
   }
 }
 
-
+// Check for CHANGELOG file
 if (!json.changelogs) {
-  if (!fs.existsSync(changelogDotMd)) {
-    changelogDotMd = path.join(__dirname, 'CHANGELOG.md');
-  }
-
+  changelogDotMd = path.join(__dirname, 'CHANGELOG.md');
+  
   if (!fs.existsSync(changelogDotMd)) {
     changelogDotMd = path.join(__dirname, 'changelog.md');
   }
+  
+  if (!fs.existsSync(changelogDotMd)) {
+    console.log('No changelog file found');
+    changelogDotMd = null;
+  }
 }
-
-// create zip file of dist folder
 
 const zip = new jszip();
 
-zip.file('icon.png', fs.readFileSync(iconFile));
+// Add icon
+if (fs.existsSync(iconFile)) {
+  zip.file('icon.png', fs.readFileSync(iconFile));
+} else {
+  console.warn('icon.png not found!');
+}
+
 zip.file('plugin.json', fs.readFileSync(pluginJSON));
 
-if (readmeDotMd) {
+if (readmeDotMd && fs.existsSync(readmeDotMd)) {
   zip.file("readme.md", fs.readFileSync(readmeDotMd));
-}
-if (changelogDotMd) {
-  zip.file("changelog.md", fs.readFileSync(changelogDotMd));
+  console.log('Added README.md to plugin');
+} else {
+  console.error('Error: README.md file not found!');
 }
 
+// Add CHANGELOG if found
+if (changelogDotMd && fs.existsSync(changelogDotMd)) {
+  zip.file("changelog.md", fs.readFileSync(changelogDotMd));
+  console.log('Added changelog.md to plugin');
+}
+
+// Load dist files
 loadFile('', distFolder);
 
 zip
   .generateNodeStream({ type: 'nodebuffer', streamFiles: true })
   .pipe(fs.createWriteStream(path.join(__dirname, 'plugin.zip')))
   .on('finish', () => {
-    console.log('Plugin plugin.zip written.');
+    console.log('Plugin plugin.zip written successfully.');
   });
 
 function loadFile(root, folder) {
