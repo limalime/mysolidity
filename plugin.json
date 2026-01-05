@@ -1,19 +1,18 @@
 {
   "id": "com.acode.mysolidity",
-  "name": "My Solidity",
+  "name": "MySolidity",
   "version": "1.0.0",
   "main": "main.js",
   "readme": "readme.md",
   "icon": "icon.png",
   "files": [
     "mode-solidity.js",
-    "highlight_rules.js",
-    "formatter.js"
+    "highlight_rules.js"
   ],
   "author": {
     "name": "lima",
     "email": "limalime15@gmail.com",
-    "github": "limalime"
+    "github": "https://github.com/limalime/mysolidity"
   },
   "description": "Comprehensive Solidity support for Acode with syntax highlighting, formatting, and support for Foundry projects.",
   "price": 0,

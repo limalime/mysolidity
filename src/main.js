@@ -1,132 +1,92 @@
-const plugin = require('../plugin.json');
-const { editor, editorManager } = acode.require('editorManager');
-const aceModes = acode.require('aceModes');
+import plugin from "../plugin.json";
+import { format } from "./formatter";
+
+const { editorManager } = acode.require("editorManager");
+const aceModes = acode.require("aceModes");
+const commands = acode.require("commands");
 
 class MySolidity {
-  async init() {
-    try {
-      await this.loadMode();
-      
-      aceModes.addMode(
-        'solidity',
-        ['sol'], 
-        'Solidity'
-      );
+  async init(baseUrl, $page) {
+    this.baseUrl = baseUrl;
+    this.$page = $page;
 
-      this.registerFilePatterns();
-      this.addFormatCommand();
-      this.setupFileListener();
-      
-      console.log('MySolidity initialized successfully');
-    } catch (error) {
-      console.error('Failed to initialize MySolidity:', error);
-      acode.alert('Error', 'Failed to initialize MySolidity: ' + error.message);
-    }
+    this.registerAceModules();
+    aceModes.addMode("solidity", ["sol"], "Solidity");
+
+    this.setupFileListener();
+    this.addFormatCommand();
+
+    console.log("MySolidity initialized successfully");
   }
 
-  async loadMode() {
-    const baseUrl = this.baseUrl;
-    
-    await ace.config.loadModule(`${baseUrl}/highlight_rules.js`);
-    
-    await ace.config.loadModule(`${baseUrl}/mode-solidity.js`);
-    
-    window.solidityFormatter = await import(`${baseUrl}/formatter.js`);
-  }
-
-  registerFilePatterns() {
-    // Override the file extension check to support Foundry patterns
-    const originalIsMatch = editorManager.editor.session.$modeId;
-    
-    editorManager.on('file-loaded', (file) => {
-      const filename = file.name || file.filename || '';
-      
-      if (this.isSolidityFile(filename)) {
-        const session = editorManager.editor.session;
-        session.setMode('ace/mode/solidity');
-      }
-    });
+  registerAceModules() {
+    ace.config.setModuleUrl("ace/mode/solidity", `${this.baseUrl}mode-solidity.js`);
+    ace.config.setModuleUrl(
+      "ace/mode/solidity_highlight_rules",
+      `${this.baseUrl}highlight_rules.js`
+    );
   }
 
   isSolidityFile(filename) {
-    const solidityPatterns = [
-      /\.sol$/i,           // Standard Solidity files
-      /\.t\.sol$/i,       // Test files (Foundry)
-      /\.s\.sol$/i,       // Script files (Foundry)
-      /\.test\.sol$/i,    // Alternative test pattern
-      /\.script\.sol$/i   // Alternative script pattern
-    ];
-    
-    return solidityPatterns.some(pattern => pattern.test(filename));
-  }
-
-  addFormatCommand() {
-    const commands = acode.require('commands');
-    
-    commands.add('solidity:format', {
-      name: 'Format Solidity Code',
-      description: 'Format the current Solidity file',
-      exec: () => {
-        this.formatCode();
-      }
-    });
+    return [
+      /\.sol$/i,
+      /\.t\.sol$/i,
+      /\.s\.sol$/i,
+      /\.test\.sol$/i,
+      /\.script\.sol$/i,
+    ].some((re) => re.test(filename));
   }
 
   setupFileListener() {
-    editorManager.on('file-loaded', (file) => {
-      const filename = file.name || file.filename || '';
-      if (this.isSolidityFile(filename)) {
-        this.applySettings();
-      }
+    editorManager.on("file-loaded", (file) => {
+      const filename = file?.name || file?.filename || "";
+      if (!this.isSolidityFile(filename)) return;
+
+      const session = editorManager.editor.session;
+      session.setMode("ace/mode/solidity");
+
+      session.setTabSize(4);
+      session.setUseSoftTabs(true);
+      editorManager.editor.setOption("highlightActiveLine", true);
+      editorManager.editor.setOption("enableBasicAutocompletion", true);
     });
   }
 
-  applySettings() {
-    const session = editorManager.editor.session;
-    
-    session.setTabSize(4);
-    session.setUseSoftTabs(true);
-    editorManager.editor.setOption('highlightActiveLine', true);
-    editorManager.editor.setOption('enableBasicAutocompletion', true);
+  addFormatCommand() {
+    commands.add("solidity:format", {
+      name: "Format Solidity Code",
+      description: "Format the current Solidity file",
+      exec: () => {
+        try {
+          const session = editorManager.editor.session;
+          const code = session.getValue();
+          const formatted = format(code);
+
+          const cursorPos = editorManager.editor.getCursorPosition();
+          session.setValue(formatted);
+          editorManager.editor.moveCursorToPosition(cursorPos);
+
+          acode.toast("Code formatted successfully");
+        } catch (e) {
+          console.error(e);
+          acode.alert("Error", "Failed to format code: " + e.message);
+        }
+      },
+    });
   }
 
-  async formatCode() {
-    try {
-      const session = editorManager.editor.session;
-      const code = session.getValue();
-      
-      const formatted = window.solidityFormatter.format(code);
-      
-      const cursorPos = editorManager.editor.getCursorPosition();
-      session.setValue(formatted);
-      editorManager.editor.moveCursorToPosition(cursorPos);
-      
-      acode.toast('Code formatted successfully');
-    } catch (error) {
-      console.error('Formatting error:', error);
-      acode.alert('Error', 'Failed to format code: ' + error.message);
-    }
-  }
-
-  async destroy() {
-    aceModes.removeMode('solidity');
-    console.log('MySolidity destroyed');
-  }
-
-  get baseUrl() {
-    return this.$page.getAttribute('src').replace(/[^/]*$/, '');
+  destroy() {
+    aceModes.removeMode("solidity");
   }
 }
 
 if (window.acode) {
   const mySolidity = new MySolidity();
-  acode.setPluginInit(plugin.id, async (baseUrl, $page, options) => {
-    if (!mySolidity.baseUrl) {
-      mySolidity.$page = $page;
-    }
-    await mySolidity.init();
+
+  acode.setPluginInit(plugin.id, async (baseUrl, $page) => {
+    await mySolidity.init(baseUrl, $page);
   });
-  
+
   acode.setPluginUnmount(plugin.id, () => {
     mySolidity.destroy();
   });

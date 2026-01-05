@@ -3,7 +3,7 @@ define(function(require, exports, module) {
 
   var oop = require("ace/lib/oop");
   var TextMode = require("ace/mode/text").Mode;
-  var HighlightRules = require("./highlight_rules").HighlightRules;
+  var HighlightRules = require("./solidity_highlight_rules").HighlightRules;
   var MatchingBraceOutdent = require("ace/mode/matching_brace_outdent").MatchingBraceOutdent;
   var CstyleBehaviour = require("ace/mode/behaviour/cstyle").CstyleBehaviour;
   var CStyleFoldMode = require("ace/mode/folding/cstyle").FoldMode;
